@@ -7,6 +7,8 @@ import os
 import glob
 import json
 
+PHOTO_CACHE_VERSION = 2
+
 def generate_photo_list(photos_dir="images", output_file="photos_list.js"):
     """
     Genera un archivo JavaScript con la lista de todas las fotos
@@ -33,7 +35,7 @@ def generate_photo_list(photos_dir="images", output_file="photos_list.js"):
 
         photos_list.append({
             "name": name_without_ext,
-            "path": f"{photos_dir}/{filename}",
+            "path": f"{photos_dir}/{filename}?v={PHOTO_CACHE_VERSION}",
             "filename": filename
         })
 
