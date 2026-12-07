@@ -97,6 +97,8 @@
             _syncing = true;
             try {
                 localStorage.setItem(SB_KEY, JSON.stringify(merged));
+                try { var _view = {}; Object.keys(merged).forEach(function(k){ if (k.charAt(0) !== '_' && merged[k] && merged[k].categories) _view[k] = merged[k]; }); selections = _view; } catch(e) {}
+                if (typeof updateStats === 'function') updateStats();
                 if (typeof renderGallery === 'function') renderGallery();
             } finally { _syncing = false; }
 

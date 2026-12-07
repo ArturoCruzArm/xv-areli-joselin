@@ -802,7 +802,7 @@
         let selections = typeof defaultSelections !== 'undefined' ? {...defaultSelections} : {};
         const STORAGE_KEY = 'xv_areli_joselin';
         // Cargar desde localStorage
-        try { var _saved = localStorage.getItem(STORAGE_KEY); if (_saved) selections = Object.assign(selections, JSON.parse(_saved)); } catch(e) {}
+        try { var _saved = localStorage.getItem(STORAGE_KEY); if (_saved) selections = Object.assign(selections, JSON.parse(_saved)); Object.keys(selections).forEach(function(k){ if (k.charAt(0) === "_" || !selections[k] || !selections[k].categories) delete selections[k]; }); } catch(e) {}
         function saveSelections() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(selections)); } catch(e) {} }
         saveSelections();
         let activeFilter = 'all';
@@ -1111,7 +1111,7 @@
 
     <!-- Persistencia y utilidades -->
     <script src="js/visitas.js?v=1"></script>
-<script src="js/selector-sb-inline.js?v=3"></script>
+<script src="js/selector-sb-inline.js?v=5"></script>
 <script src="js/foro7-footer.js?v=1"></script>
 </body>
 </html>
