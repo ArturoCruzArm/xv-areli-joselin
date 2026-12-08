@@ -135,24 +135,27 @@
         document.body.insertBefore(banner, document.body.firstChild);
     }
 
-    // Patch localStorage to detect saves from inline selector
-    var _origSet = localStorage.setItem.bind(localStorage);
-    localStorage.setItem = function(key, value) {
-        _origSet(key, value);
-        if (key === SB_KEY && !_syncing) {
-            clearTimeout(_syncTimer);
-            _syncTimer = setTimeout(function() {
-                try { sbSync(JSON.parse(value)); } catch(e) {}
-            }, 600);
-        }
-    };
+    // Sube cada cambio: envuelve saveSelections() de la pagina
+    // (sobrescribir localStorage.setItem no funciona en Chrome)
+    var _dirty = false;
+    function queueSync() {
+        _dirty = true;
+        clearTimeout(_syncTimer);
+        _syncTimer = setTimeout(function() {
+            try { sbSync(JSON.parse(localStorage.getItem(SB_KEY) || '{}')).then(function(){ _dirty = false; }); } catch(e) {}
+        }, 600);
+    }
+    if (typeof window.saveSelections === 'function') {
+        var _origSave = window.saveSelections;
+        window.saveSelections = function() { _origSave.apply(this, arguments); if (!_syncing) queueSync(); };
+    }
 
     document.addEventListener('DOMContentLoaded', function() {
         sbLoad(false);
         setInterval(function() {
             var open = window.modalOpen ||
                 document.querySelector('.modal[style*="block"],.modal.active,.modal.show,#photoModal[style*="flex"],#photoModal[style*="block"]');
-            if (!open) sbLoad(true);
+            if (!open && !_dirty) sbLoad(true);
         }, 30000);
     });
 })();
