@@ -75,6 +75,14 @@
 
             // Merge all datos snapshots from Supabase
             var sb = {};
+            var _remoteClock = 0;
+            rows.forEach(function(row) {
+                if (row.datos && row.datos._sync) _remoteClock = Math.max(_remoteClock, Number(row.datos._sync.clock || 0));
+            });
+            try {
+                var _ck = SB_KEY + '_clock';
+                if (_remoteClock > Number(localStorage.getItem(_ck) || '0')) localStorage.setItem(_ck, String(_remoteClock));
+            } catch(e) {}
             rows.forEach(function(row) {
                 if (row.datos && typeof row.datos === 'object') {
                     Object.assign(sb, row.datos);
